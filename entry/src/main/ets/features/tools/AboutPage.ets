@@ -1,6 +1,7 @@
 import { bundleManager, common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
-import { pasteboard } from '@kit.BasicServicesKit';
+// 粘贴板只服务于「交流群」长按复制群链接，该入口已关闭；恢复入口时一同取消注释。
+// import { pasteboard } from '@kit.BasicServicesKit';
 import { appReleaseUrl, AppUpdateChannel, AppUpdateState, appUpdateState } from '../../client/AppUpdate';
 import { Connection, connection } from '../../client/Connection';
 import { AppearanceState, appAppearance } from '../../components/AppearanceState';
@@ -19,11 +20,12 @@ import {
 import { SettingsSection } from './SettingsSection';
 import { SymbolIcon } from '../../components/SymbolIcon';
 
-const SOURCE_URL = 'https://github.com/VOD-Studio/ArkClash';
-const ISSUES_URL = 'https://github.com/VOD-Studio/ArkClash/issues';
-const LICENSE_URL = 'https://github.com/VOD-Studio/ArkClash/blob/main/LICENSE';
-const TELEGRAM_APP_URL = 'tg://join?invite=lPRXbR-vjiNkODU1';
-const TELEGRAM_WEB_URL = 'https://t.me/+lPRXbR-vjiNkODU1';
+// 「源代码」「交流群」已关闭（fork 自用，不引导去上游仓库和上游 Telegram 群）；恢复入口时取消注释。
+// const SOURCE_URL = 'https://github.com/VOD-Studio/ArkClash';
+// const ISSUES_URL = 'https://github.com/VOD-Studio/ArkClash/issues';
+// const LICENSE_URL = 'https://github.com/VOD-Studio/ArkClash/blob/main/LICENSE';
+// const TELEGRAM_APP_URL = 'tg://join?invite=lPRXbR-vjiNkODU1';
+// const TELEGRAM_WEB_URL = 'https://t.me/+lPRXbR-vjiNkODU1';
 const CONTACT_EMAIL = 'contact@vodstudio.dev';
 const PREF_DEV_MODE = 'developerModeEnabled';
 
