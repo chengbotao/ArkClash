@@ -1,3 +1,6 @@
+// 「应用更新」已关闭：fork 自用，不跟随上游 VOD-Studio/ArkClash 的 release。
+// 本文件保留完整实现但已无调用方（Index、GeneralPage、DashboardLiveStatus 的调用点均已注释），
+// 恢复时先取消这些调用点的注释，再确认本文件里的请求地址与校验逻辑仍然适用。
 import { bundleManager, common } from '@kit.AbilityKit';
 import { updateManager } from '@kit.AppGalleryKit';
 import { request as transfer } from '@kit.BasicServicesKit';

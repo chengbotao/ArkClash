@@ -8,7 +8,8 @@ import { common } from '@kit.AbilityKit';
 import { accessibility } from '@kit.AccessibilityKit';
 import { AppStorageV2 } from '@kit.ArkUI';
 import { HdsBarStyle, HdsTabs, HdsTabsBarChangeMode, HdsAnimationMode, HdsTabsController, HdsTabsFloatingStyle } from '@kit.UIDesignKit';
-import { appUpdateState } from '../client/AppUpdate';
+// 「应用更新」已关闭（fork 自用，不跟随上游 release）。恢复时取消注释本行及下方三处 setForeground 调用。
+// import { appUpdateState } from '../client/AppUpdate';
 import { backgroundKeep } from '../client/BackgroundKeep';
 import { connection, Connection } from '../client/Connection';
 import { DiagnosticFeedTarget } from '../client/Diagnostics';
@@ -185,7 +186,8 @@ struct Index {
     this.conn.observe(this.context, false);
     this.profiles.setForeground(false);
     this.installInbox.finish();
-    appUpdateState.setForeground(this.context, false);
+    // 「应用更新」已关闭：不再通知更新状态退出前台。
+    // appUpdateState.setForeground(this.context, false);
     backgroundKeep.setPipHost(undefined);
     this.pipHost = undefined;
   }
@@ -294,7 +296,8 @@ struct Index {
       backgroundKeep.stopPipWindow().catch((): void => {});
     }
     this.foreground = true;
-    appUpdateState.setForeground(this.context, true);
+    // 「应用更新」已关闭：回到前台不再触发自动检查。
+    // appUpdateState.setForeground(this.context, true);
     this.scheduleProxiesPreload();
   }
 
@@ -303,7 +306,7 @@ struct Index {
     this.enteringTab = -1;
     this.warmRequested = false;
     this.foreground = false;
-    appUpdateState.setForeground(this.context, false);
+    // appUpdateState.setForeground(this.context, false);
   }
 
   onBackPress(): boolean {
