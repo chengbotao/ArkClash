@@ -1,6 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { util } from '@kit.ArkTS';
-import { AppUpdateState, appUpdateState } from '../../client/AppUpdate';
+// 「应用更新」已关闭（fork 自用，不跟随上游 release）。恢复时取消注释本行与下方的 updates 状态。
+// import { AppUpdateState, appUpdateState } from '../../client/AppUpdate';
 import { getAllowLan } from '../../client/Controller';
 import { GeneralSettingsState, generalSettingsState } from '../../client/GeneralSettings';
 import { Connection, connection } from '../../client/Connection';
@@ -85,7 +86,8 @@ function geodataLoaderLabel(loader: string): Resource {
 export struct GeneralPage {
   @Local private appStyle: AppearanceState = appAppearance;
   @Local private settings: GeneralSettingsState = generalSettingsState;
-  @Local private updates: AppUpdateState = appUpdateState;
+  // 「应用更新」已关闭：恢复时取消注释。
+  // @Local private updates: AppUpdateState = appUpdateState;
   @Local private conn: Connection = connection;
   @Local private isSaving: boolean = false;
   @Local private savingKey: string = '';
@@ -639,15 +641,16 @@ export struct GeneralPage {
       value: this.settings.saved.userAgent === '' ? $r('app.string.general_default') : this.settings.saved.userAgent,
       onTap: (): void => this.openEditor('userAgent') })
     this.Rule()
-    GeneralSwitchRow({ label: $r('app.string.general_auto_check_update'),
-      checked: this.updates.automatic, interactive: this.updates.preferenceReady && !this.updates.preferenceSaving,
-      busy: this.updates.preferenceSaving,
-      onToggle: (isOn: boolean): void => {
-        this.updates.setAutomatic(this.context(), isOn).catch((): void => {
-          this.getUIContext().getPromptAction().showToast({ message: $r('app.string.general_save_failed') });
-        });
-      } })
-    this.Rule()
+    // 「应用更新」已关闭：设置页不再提供“自动检查更新”开关，恢复时取消注释本段。
+    // GeneralSwitchRow({ label: $r('app.string.general_auto_check_update'),
+    //   checked: this.updates.automatic, interactive: this.updates.preferenceReady && !this.updates.preferenceSaving,
+    //   busy: this.updates.preferenceSaving,
+    //   onToggle: (isOn: boolean): void => {
+    //     this.updates.setAutomatic(this.context(), isOn).catch((): void => {
+    //       this.getUIContext().getPromptAction().showToast({ message: $r('app.string.general_save_failed') });
+    //     });
+    //   } })
+    // this.Rule()
     ListRow({ title: $r('app.string.general_hosts'),
       value: this.hostCount(), onTap: (): void => this.openEditor('hosts') })
     this.Rule()

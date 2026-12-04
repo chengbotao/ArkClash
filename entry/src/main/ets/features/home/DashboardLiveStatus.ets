@@ -1,5 +1,6 @@
 import { common } from '@kit.AbilityKit';
-import { AppReleaseAsset, appReleaseUrl, AppUpdateState, appUpdateState } from '../../client/AppUpdate';
+// 「应用更新」已关闭（fork 自用，不跟随上游 release）。恢复时取消注释本行与下方的 updates 状态。
+// import { AppReleaseAsset, appReleaseUrl, AppUpdateState, appUpdateState } from '../../client/AppUpdate';
 import { connection, Connection } from '../../client/Connection';
 import { ControllerSocket, ControllerSocketState } from '../../client/ControllerSocket';
 import { parseGeoEvent } from '../../client/GeoResources';
@@ -18,7 +19,8 @@ export struct DashboardLiveStatus {
   @Local private expanded: boolean = false;
   @Local private resources: GeoResourceStatus[] = [];
   @Local private resourceError: boolean = false;
-  @Local private updates: AppUpdateState = appUpdateState;
+  // 「应用更新」已关闭：恢复时取消注释。
+  // @Local private updates: AppUpdateState = appUpdateState;
   @Local private openResources: boolean = false;
   private mounted: boolean = false;
   private socket?: ControllerSocket;
@@ -78,41 +80,42 @@ export struct DashboardLiveStatus {
     socket.start(this.context.filesDir);
   }
 
-  private updateNotice(message: ResourceStr): void {
-    if (this.visible && this.expanded) {
-      this.getUIContext().getPromptAction().showToast({ message: message });
-    }
-  }
-
-  private async downloadRelease(asset: AppReleaseAsset): Promise<void> {
-    try {
-      await this.updates.download(this.context, asset.name);
-    } catch (error) {
-      this.updateNotice((error as Error).message === 'app_update_checksum' ?
-        $r('app.string.live_status_checksum_failed') : $r('app.string.live_status_download_failed'));
-    }
-  }
-
-  private async saveRelease(): Promise<void> {
-    try {
-      if (await this.updates.save(this.context)) {
-        this.updateNotice($r('app.string.live_status_package_saved'));
-      }
-    } catch (_error) {
-      this.updateNotice($r('app.string.live_status_save_failed'));
-    }
-  }
-
-  private openRelease(): void {
-    const tag = this.updates.release?.available ?? '';
-    if (tag !== '') {
-      this.context.openLink(appReleaseUrl(tag)).catch((): void => {
-        if (this.visible && this.expanded) {
-          this.getUIContext().getPromptAction().showToast({ message: $r('app.string.live_status_release_failed') });
-        }
-      });
-    }
-  }
+  // 「应用更新」已关闭：下载、保存安装包与跳转 release 页一并停用，恢复时取消注释本段。
+  // private updateNotice(message: ResourceStr): void {
+  //   if (this.visible && this.expanded) {
+  //     this.getUIContext().getPromptAction().showToast({ message: message });
+  //   }
+  // }
+  //
+  // private async downloadRelease(asset: AppReleaseAsset): Promise<void> {
+  //   try {
+  //     await this.updates.download(this.context, asset.name);
+  //   } catch (error) {
+  //     this.updateNotice((error as Error).message === 'app_update_checksum' ?
+  //       $r('app.string.live_status_checksum_failed') : $r('app.string.live_status_download_failed'));
+  //   }
+  // }
+  //
+  // private async saveRelease(): Promise<void> {
+  //   try {
+  //     if (await this.updates.save(this.context)) {
+  //       this.updateNotice($r('app.string.live_status_package_saved'));
+  //     }
+  //   } catch (_error) {
+  //     this.updateNotice($r('app.string.live_status_save_failed'));
+  //   }
+  // }
+  //
+  // private openRelease(): void {
+  //   const tag = this.updates.release?.available ?? '';
+  //   if (tag !== '') {
+  //     this.context.openLink(appReleaseUrl(tag)).catch((): void => {
+  //       if (this.visible && this.expanded) {
+  //         this.getUIContext().getPromptAction().showToast({ message: $r('app.string.live_status_release_failed') });
+  //       }
+  //     });
+  //   }
+  // }
 
   private startCore(): void {
     this.conn.ensureReady(this.context).catch((): void => {
@@ -134,8 +137,10 @@ export struct DashboardLiveStatus {
 
   @Computed
   get statusCount(): number {
-    return this.downloads.length + this.failures.length + (this.conn.coreReady ? 0 : 1) +
-      (this.updates.release?.available || this.updates.release?.galleryUpdate ? 1 : 0);
+    // 「应用更新」已关闭：恢复时把更新提醒加回角标计数。
+    // return this.downloads.length + this.failures.length + (this.conn.coreReady ? 0 : 1) +
+    //   (this.updates.release?.available || this.updates.release?.galleryUpdate ? 1 : 0);
+    return this.downloads.length + this.failures.length + (this.conn.coreReady ? 0 : 1);
   }
 
   private coreLabel(): ResourceStr {
@@ -147,25 +152,26 @@ export struct DashboardLiveStatus {
     return this.conn.coreVersion === '' ? $r('app.string.live_status_core_ready') : `mihomo ${this.conn.coreVersion}`;
   }
 
-  private updateLabel(): ResourceStr {
-    if (this.updates.checking) { return $r('app.string.live_status_checking'); }
-    if (this.updates.phase === 'verifying') { return $r('app.string.live_status_verifying'); }
-    if (this.updates.phase === 'ready') { return $r('app.string.live_status_download_ready'); }
-    if (this.updates.phase === 'downloading') {
-      return $r('app.string.live_status_bytes_total', formatBytes(this.updates.received),
-        formatBytes(this.updates.asset?.size ?? 0));
-    }
-    if (this.updates.phase === 'saving') { return $r('app.string.live_status_saving_package'); }
-    if (this.updates.checkFailed) { return $r('app.string.live_status_update_failed'); }
-    if (this.updates.release?.galleryUpdate) { return $r('app.string.live_status_gallery_available'); }
-    if (this.updates.release?.available) {
-      return $r('app.string.live_status_update_available', this.updates.release.available);
-    }
-    if (this.updates.release !== undefined) {
-      return $r('app.string.live_status_update_current', this.updates.release.installed);
-    }
-    return $r('app.string.live_status_check');
-  }
+  // 「应用更新」已关闭：恢复时取消注释。
+  // private updateLabel(): ResourceStr {
+  //   if (this.updates.checking) { return $r('app.string.live_status_checking'); }
+  //   if (this.updates.phase === 'verifying') { return $r('app.string.live_status_verifying'); }
+  //   if (this.updates.phase === 'ready') { return $r('app.string.live_status_download_ready'); }
+  //   if (this.updates.phase === 'downloading') {
+  //     return $r('app.string.live_status_bytes_total', formatBytes(this.updates.received),
+  //       formatBytes(this.updates.asset?.size ?? 0));
+  //   }
+  //   if (this.updates.phase === 'saving') { return $r('app.string.live_status_saving_package'); }
+  //   if (this.updates.checkFailed) { return $r('app.string.live_status_update_failed'); }
+  //   if (this.updates.release?.galleryUpdate) { return $r('app.string.live_status_gallery_available'); }
+  //   if (this.updates.release?.available) {
+  //     return $r('app.string.live_status_update_available', this.updates.release.available);
+  //   }
+  //   if (this.updates.release !== undefined) {
+  //     return $r('app.string.live_status_update_current', this.updates.release.installed);
+  //   }
+  //   return $r('app.string.live_status_check');
+  // }
 
   private resourceLabel(): ResourceStr {
     if (this.resourceError) { return $r('app.string.live_status_resources_unavailable'); }
@@ -191,36 +197,37 @@ export struct DashboardLiveStatus {
     }.width('100%').padding({ left: 16, right: 16, top: 10, bottom: 12 })
   }
 
-  @Builder
-  UpdateRows() {
-    ListRow({ title: $r('app.string.live_status_app_update'), value: this.updateLabel(), chevron: false,
-      onTap: (): void => { this.updates.check(this.context); } })
-      .enabled(!this.updates.checking && this.updates.phase === 'idle')
-    if (this.updates.phase === 'downloading') {
-      Progress({ value: this.updates.received, total: this.updates.asset?.size ?? 1 })
-        .width('100%').padding({ left: 16, right: 16 }).color(this.appStyle.palette.brand)
-    }
-    if (this.updates.phase === 'ready') {
-      ListRow({ title: $r('app.string.live_status_save_package'), onTap: (): void => { this.saveRelease(); } })
-    }
-    if (this.updates.phase === 'downloading' || this.updates.phase === 'verifying' || this.updates.phase === 'ready') {
-      ListRow({ title: $r('app.string.action_cancel'), chevron: false,
-        onTap: (): void => { this.updates.cancel(); } })
-    } else if (this.updates.phase === 'idle' && this.updates.release?.galleryUpdate) {
-      ListRow({ title: $r('app.string.live_status_install_update'), onTap: (): void => {
-        this.updates.install(this.context).catch((): void => {
-          this.updateNotice($r('app.string.live_status_install_failed'));
-        });
-      } }).enabled(!this.updates.checking)
-    } else if (this.updates.phase === 'idle' && this.updates.release?.available) {
-      ForEach(this.updates.release?.assets ?? [], (asset: AppReleaseAsset): void => {
-        ListRow({ title: asset.name.endsWith('-unsigned.hap') ? $r('app.string.live_status_download_unsigned') :
-          $r('app.string.live_status_download_debug'), value: formatBytes(asset.size),
-          onTap: (): void => { this.downloadRelease(asset); } }).enabled(!this.updates.checking)
-      }, (asset: AppReleaseAsset): string => asset.name)
-      ListRow({ title: $r('app.string.live_status_view_release'), onTap: (): void => this.openRelease() })
-    }
-  }
+  // 「应用更新」已关闭：状态抽屉不再显示更新入口与下载进度，恢复时取消注释本段。
+  // @Builder
+  // UpdateRows() {
+  //   ListRow({ title: $r('app.string.live_status_app_update'), value: this.updateLabel(), chevron: false,
+  //     onTap: (): void => { this.updates.check(this.context); } })
+  //     .enabled(!this.updates.checking && this.updates.phase === 'idle')
+  //   if (this.updates.phase === 'downloading') {
+  //     Progress({ value: this.updates.received, total: this.updates.asset?.size ?? 1 })
+  //       .width('100%').padding({ left: 16, right: 16 }).color(this.appStyle.palette.brand)
+  //   }
+  //   if (this.updates.phase === 'ready') {
+  //     ListRow({ title: $r('app.string.live_status_save_package'), onTap: (): void => { this.saveRelease(); } })
+  //   }
+  //   if (this.updates.phase === 'downloading' || this.updates.phase === 'verifying' || this.updates.phase === 'ready') {
+  //     ListRow({ title: $r('app.string.action_cancel'), chevron: false,
+  //       onTap: (): void => { this.updates.cancel(); } })
+  //   } else if (this.updates.phase === 'idle' && this.updates.release?.galleryUpdate) {
+  //     ListRow({ title: $r('app.string.live_status_install_update'), onTap: (): void => {
+  //       this.updates.install(this.context).catch((): void => {
+  //         this.updateNotice($r('app.string.live_status_install_failed'));
+  //       });
+  //     } }).enabled(!this.updates.checking)
+  //   } else if (this.updates.phase === 'idle' && this.updates.release?.available) {
+  //     ForEach(this.updates.release?.assets ?? [], (asset: AppReleaseAsset): void => {
+  //       ListRow({ title: asset.name.endsWith('-unsigned.hap') ? $r('app.string.live_status_download_unsigned') :
+  //         $r('app.string.live_status_download_debug'), value: formatBytes(asset.size),
+  //         onTap: (): void => { this.downloadRelease(asset); } }).enabled(!this.updates.checking)
+  //     }, (asset: AppReleaseAsset): string => asset.name)
+  //     ListRow({ title: $r('app.string.live_status_view_release'), onTap: (): void => this.openRelease() })
+  //   }
+  // }
 
   @Builder
   StatusSheet() {
@@ -232,9 +239,10 @@ export struct DashboardLiveStatus {
             ListRow({ title: $r('app.string.live_status_start_core'), onTap: (): void => this.startCore() })
           }
         }.width('100%').borderRadius(CARD_RADIUS).backgroundColor(this.appStyle.palette.cardBackground)
-        Column() {
-          this.UpdateRows()
-        }.width('100%').borderRadius(CARD_RADIUS).backgroundColor(this.appStyle.palette.cardBackground)
+        // 「应用更新」已关闭：恢复时取消注释这个分组。
+        // Column() {
+        //   this.UpdateRows()
+        // }.width('100%').borderRadius(CARD_RADIUS).backgroundColor(this.appStyle.palette.cardBackground)
         Column() {
           ListRow({ title: $r('app.string.tools_resources'), value: this.resourceLabel(), onTap: (): void => {
             this.openResources = true;
