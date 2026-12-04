@@ -24,11 +24,12 @@ import {
 import { SettingsSection } from './SettingsSection';
 import { SymbolIcon } from '../../components/SymbolIcon';
 
-const SOURCE_URL = 'https://github.com/VOD-Studio/ArkClash';
-const ISSUES_URL = 'https://github.com/VOD-Studio/ArkClash/issues';
-const LICENSE_URL = 'https://github.com/VOD-Studio/ArkClash/blob/main/LICENSE';
-const TELEGRAM_APP_URL = 'tg://join?invite=lPRXbR-vjiNkODU1';
-const TELEGRAM_WEB_URL = 'https://t.me/+lPRXbR-vjiNkODU1';
+// 「源代码」「交流群」已关闭（fork 自用，不引导去上游仓库和上游 Telegram 群）；恢复入口时取消注释。
+// const SOURCE_URL = 'https://github.com/VOD-Studio/ArkClash';
+// const ISSUES_URL = 'https://github.com/VOD-Studio/ArkClash/issues';
+// const LICENSE_URL = 'https://github.com/VOD-Studio/ArkClash/blob/main/LICENSE';
+// const TELEGRAM_APP_URL = 'tg://join?invite=lPRXbR-vjiNkODU1';
+// const TELEGRAM_WEB_URL = 'https://t.me/+lPRXbR-vjiNkODU1';
 const CONTACT_EMAIL = 'contact@vodstudio.dev';
 const PREF_DEV_MODE = 'developerModeEnabled';
 
