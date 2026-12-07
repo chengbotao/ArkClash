@@ -8,6 +8,13 @@ const REFRESH_MS = 60000;
 const QUALITY_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
 const QUALITY_TIMEOUT_MS = 8000;
 const QUALITY_CACHE_LIMIT = 32;
+// 首次探测失败时保持加载骨架并短暂重试；只重试「快速失败」，超时类失败直接呈现，避免长时间空白。
+const RETRY_DELAYS_MS: number[] = [1000, 2500];
+const RETRY_QUICK_FAILURE_MS = 3000;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
 
 interface ExitIpConnection {
   org?: string;
@@ -129,67 +136,87 @@ export class ExitIpProbe {
     this.stale = this.result !== undefined;
     this.lastStartedAt = Date.now();
     try {
-      for (const source of LOOKUP_URLS) {
-        if (generation !== this.generation) {
-          return;
-        }
-        const request = new RoutedProbeRequest();
-        this.request = request;
+      for (let attempt = 0; ; attempt++) {
+        const startedAt = Date.now();
+        let reason: RoutedProbeFailure = 'invalidResponse';
         try {
-          const response = await request.run(this.filesDir, { url: source, method: 'GET', bodyMode: 'json' },
-            TIMEOUT_MS, routed);
-          if (generation !== this.generation) {
-            return;
+          for (const source of LOOKUP_URLS) {
+            if (generation !== this.generation) {
+              return;
+            }
+            const request = new RoutedProbeRequest();
+            this.request = request;
+            try {
+              const response = await request.run(this.filesDir, { url: source, method: 'GET', bodyMode: 'json' },
+                TIMEOUT_MS, routed);
+              if (generation !== this.generation) {
+                return;
+              }
+              if (response.status !== 200) {
+                continue;
+              }
+              const body = JSON.parse(response.body) as ExitLookupResponse;
+              const address = body.ip ?? '';
+              if (body.success === false || !validExitAddress(address)) {
+                continue;
+              }
+              this.result = {
+                ip: address,
+                country: body.country ?? '',
+                countryCode: body.country_code ?? '',
+                org: body.connection?.org ?? body.connection?.isp ?? body.asn_organization ?? body.organization ?? '',
+                asn: body.connection?.asn !== undefined ? `AS${body.connection.asn}` :
+                  (body.asn !== undefined ? `AS${body.asn}` : ''),
+                source: source,
+                checkedAt: Date.now(),
+                route: route,
+                routed: routed,
+                bootId: response.bootId,
+                revision: response.revision
+              };
+              this.stale = false;
+              await this.refreshQuality(generation, this.result, forceQuality);
+              return;
+            } catch (e) {
+              if (generation !== this.generation) {
+                return;
+              }
+              if (e instanceof RoutedProbeError && (e.reason === 'routeChanged' || e.reason === 'capacity' ||
+                e.reason === 'controller' || e.reason === 'cancelled')) {
+                throw e;
+              }
+            } finally {
+              if (this.request === request) {
+                this.request = undefined;
+              }
+            }
           }
-          if (response.status !== 200) {
-            continue;
-          }
-          const body = JSON.parse(response.body) as ExitLookupResponse;
-          const address = body.ip ?? '';
-          if (body.success === false || !validExitAddress(address)) {
-            continue;
-          }
-          this.result = {
-            ip: address,
-            country: body.country ?? '',
-            countryCode: body.country_code ?? '',
-            org: body.connection?.org ?? body.connection?.isp ?? body.asn_organization ?? body.organization ?? '',
-            asn: body.connection?.asn !== undefined ? `AS${body.connection.asn}` :
-              (body.asn !== undefined ? `AS${body.asn}` : ''),
-            source: source,
-            checkedAt: Date.now(),
-            route: route,
-            routed: routed,
-            bootId: response.bootId,
-            revision: response.revision
-          };
-          this.stale = false;
-          await this.refreshQuality(generation, this.result, forceQuality);
-          return;
         } catch (e) {
           if (generation !== this.generation) {
             return;
           }
-          if (e instanceof RoutedProbeError && (e.reason === 'routeChanged' || e.reason === 'capacity' ||
-            e.reason === 'controller' || e.reason === 'cancelled')) {
-            throw e;
-          }
-        } finally {
-          if (this.request === request) {
-            this.request = undefined;
-          }
+          reason = e instanceof RoutedProbeError ? e.reason : 'transport';
         }
-      }
-      throw new RoutedProbeError('invalidResponse');
-    } catch (e) {
-      if (generation === this.generation) {
+        // 启动阶段网络/DNS 未就绪、出口源瞬时不可达时，首次探测常以快速错误告终；
+        // 重试期间保持加载骨架，避免卡片先闪一下「检测失败」再变成真实出口 IP。
+        const retry = this.result === undefined && this.observing && reason !== 'routeChanged' &&
+          reason !== 'cancelled' && Date.now() - startedAt < RETRY_QUICK_FAILURE_MS &&
+          attempt < RETRY_DELAYS_MS.length;
+        if (retry) {
+          await sleep(RETRY_DELAYS_MS[attempt]);
+          if (generation !== this.generation) {
+            return;
+          }
+          continue;
+        }
         this.failed = true;
-        this.failure = e instanceof RoutedProbeError ? e.reason : 'transport';
-        if (this.failure === 'routeChanged') {
+        this.failure = reason;
+        if (reason === 'routeChanged') {
           this.result = undefined;
           this.quality = undefined;
           this.stale = false;
         }
+        return;
       }
     } finally {
       if (generation === this.generation) {

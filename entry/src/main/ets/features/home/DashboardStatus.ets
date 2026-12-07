@@ -112,6 +112,12 @@ export struct DashboardStatus {
     return this.probe.busy ? $r('app.string.exit_ip_loading') : $r('app.string.dash_exit_failed');
   }
 
+  // 启动阶段（运行态未确认、内核预热中、配置还没加载）的探测失败先不呈现，继续显示加载骨架；
+  // 状态落定后仍失败再显示「检测失败」，避免冷启动时先闪一下失败再变成真实出口 IP。
+  private startingUp(): boolean {
+    return this.profileId === '' || this.conn.hostState === 'unknown' || this.conn.coreStarting;
+  }
+
   private shouldStop(): boolean {
     return homeShouldStopRuntime(this.conn.intent, this.conn.forward, this.conn.listenersOpen, this.conn.tunAttached,
       this.conn.vpnCreated, this.conn.hostState);
@@ -250,7 +256,8 @@ export struct DashboardStatus {
                   running: this.conn.connected, visible: this.visible, motionEnabled: this.motionEnabled,
                   interactive: this.interactive, onRefresh: (): void => { this.refreshExit(); } })
                 Column({ space: 5 }) {
-                  if (this.probe.result === undefined && !this.probe.failed && !this.settings.hideIp) {
+                  if (this.probe.result === undefined && (!this.probe.failed || this.startingUp()) &&
+                    !this.settings.hideIp) {
                     Row()
                       .width('100%')
                       .height(22)
