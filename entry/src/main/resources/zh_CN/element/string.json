@@ -3110,7 +3110,7 @@
     },
     {
       "name": "access_control_own_only",
-      "value": "ArkClash 自身无需加入"
+      "value": "HapClash 自身无需加入"
     },
     {
       "name": "access_control_import_done",
@@ -3122,7 +3122,7 @@
     },
     {
       "name": "access_control_import_own_skipped",
-      "value": "已导入 %d 个，已跳过 ArkClash 自身"
+      "value": "已导入 %d 个，已跳过 HapClash 自身"
     },
     {
       "name": "access_control_clipboard_empty",
@@ -3222,7 +3222,7 @@
     },
     {
       "name": "network_keep_alive_footer",
-      "value": "连接期间让 ArkClash 在后台保持运行，并在通知栏显示隧道流量。VPN 进程被系统回收时自动重连。耗电会增加。"
+      "value": "连接期间让 HapClash 在后台保持运行，并在通知栏显示隧道流量。VPN 进程被系统回收时自动重连。耗电会增加。"
     },
     {
       "name": "network_keep_alive_state",
@@ -3246,11 +3246,11 @@
     },
     {
       "name": "network_keep_alive_notification",
-      "value": "需要允许 ArkClash 发送通知"
+      "value": "需要允许 HapClash 发送通知"
     },
     {
       "name": "keep_notification_title",
-      "value": "ArkClash 已连接"
+      "value": "HapClash 已连接"
     },
     {
       "name": "keep_notification_text",

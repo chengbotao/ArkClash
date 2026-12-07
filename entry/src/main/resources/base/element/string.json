@@ -174,23 +174,23 @@
     },
     {
       "name": "module_desc",
-      "value": "ArkClash"
+      "value": "HapClash"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "ArkClash"
+      "value": "HapClash"
     },
     {
       "name": "EntryAbility_label",
-      "value": "ArkClash"
+      "value": "HapClash"
     },
     {
       "name": "ClashVpnAbility_desc",
-      "value": "ArkClash VPN"
+      "value": "HapClash VPN"
     },
     {
       "name": "app_title",
-      "value": "ArkClash"
+      "value": "HapClash"
     },
     {
       "name": "tab_home",
@@ -3130,7 +3130,7 @@
     },
     {
       "name": "access_control_own_only",
-      "value": "ArkClash itself is not needed"
+      "value": "HapClash itself is not needed"
     },
     {
       "name": "access_control_import_done",
@@ -3142,7 +3142,7 @@
     },
     {
       "name": "access_control_import_own_skipped",
-      "value": "Imported %d, skipped ArkClash itself"
+      "value": "Imported %d, skipped HapClash itself"
     },
     {
       "name": "access_control_clipboard_empty",
@@ -3242,7 +3242,7 @@
     },
     {
       "name": "network_keep_alive_footer",
-      "value": "Keeps ArkClash running in the background while connected and shows tunnel traffic in a notification. Reconnects automatically if the system reclaims the VPN process. Uses more battery."
+      "value": "Keeps HapClash running in the background while connected and shows tunnel traffic in a notification. Reconnects automatically if the system reclaims the VPN process. Uses more battery."
     },
     {
       "name": "network_keep_alive_state",
@@ -3266,11 +3266,11 @@
     },
     {
       "name": "network_keep_alive_notification",
-      "value": "Allow ArkClash to send notifications first"
+      "value": "Allow HapClash to send notifications first"
     },
     {
       "name": "keep_notification_title",
-      "value": "ArkClash connected"
+      "value": "HapClash connected"
     },
     {
       "name": "keep_notification_text",
