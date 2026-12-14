@@ -58,3 +58,5 @@
 /website/src/content/docs/developer/glossary.md
 /website/src/content/docs/developer/changelog.md
 /website/src/content/docs/developer/adr/
+
+.cache/
