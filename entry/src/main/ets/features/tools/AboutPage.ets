@@ -1,7 +1,7 @@
 import { bundleManager, common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
-// 粘贴板只服务于「交流群」长按复制群链接，该入口已关闭；恢复入口时一同取消注释。
-// import { pasteboard } from '@kit.BasicServicesKit';
+// 复制联系邮箱需要粘贴板；「交流群」入口已关闭，恢复时也复用这个导入。
+import { pasteboard } from '@kit.BasicServicesKit';
 import { appReleaseUrl, AppUpdateChannel, AppUpdateState, appUpdateState } from '../../client/AppUpdate';
 import { Connection, connection } from '../../client/Connection';
 import { AppearanceState, appAppearance } from '../../components/AppearanceState';
@@ -20,10 +20,10 @@ import {
 import { SettingsSection } from './SettingsSection';
 import { SymbolIcon } from '../../components/SymbolIcon';
 
-// 「源代码」「交流群」已关闭（fork 自用，不引导去上游仓库和上游 Telegram 群）；恢复入口时取消注释。
+// 「源代码」「交流群」「反馈」已关闭（fork 自用，不引导去上游仓库和上游 Telegram 群）；恢复入口时取消注释。
 // const SOURCE_URL = 'https://github.com/VOD-Studio/ArkClash';
 // const ISSUES_URL = 'https://github.com/VOD-Studio/ArkClash/issues';
-// const LICENSE_URL = 'https://github.com/VOD-Studio/ArkClash/blob/main/LICENSE';
+const LICENSE_URL = 'https://github.com/VOD-Studio/ArkClash/blob/main/LICENSE';
 // const TELEGRAM_APP_URL = 'tg://join?invite=lPRXbR-vjiNkODU1';
 // const TELEGRAM_WEB_URL = 'https://t.me/+lPRXbR-vjiNkODU1';
 const CONTACT_EMAIL = 'contact@vodstudio.dev';
@@ -160,13 +160,14 @@ export struct AboutPage {
     } catch (_error) {}
   }
 
-  private openTelegram(): void {
-    const ctx = this.context();
-    ctx.openLink(TELEGRAM_APP_URL).catch((): void => {
-      this.copyText(TELEGRAM_WEB_URL, $r('app.string.about_telegram_copied'));
-      ctx.openLink(TELEGRAM_WEB_URL).catch((): void => {});
-    });
-  }
+  // 交流群入口已关闭；恢复时取消注释。
+  // private openTelegram(): void {
+  //   const ctx = this.context();
+  //   ctx.openLink(TELEGRAM_APP_URL).catch((): void => {
+  //     this.copyText(TELEGRAM_WEB_URL, $r('app.string.about_telegram_copied'));
+  //     ctx.openLink(TELEGRAM_WEB_URL).catch((): void => {});
+  //   });
+  // }
 
   // 卡片上的几张头像：同一个人只出现一次，贡献最多的在前
   private previewAvatars(): ContributorPerson[] {
@@ -358,13 +359,14 @@ export struct AboutPage {
   @Builder
   CommunityRows() {
     Row({ space: 4 }) {
-      this.CommunityTile($r('app.media.svc_github'), $r('sys.color.font_primary'), 'GitHub', $r('app.string.about_source'),
-        (): void => { this.context().openLink(SOURCE_URL).catch((): void => {}); })
-      this.CommunityTile($r('app.media.svc_telegram'), undefined, 'Telegram', $r('app.string.about_community_group'),
-        (): void => this.openTelegram())
-      this.CommunityTile($r('app.media.brand_issue'), $r('sys.color.font_primary'), $r('app.string.about_feedback'),
-        $r('app.string.about_feedback_sub'),
-        (): void => { this.context().openLink(ISSUES_URL).catch((): void => {}); })
+      // 「源代码」「交流群」「反馈」入口已关闭；恢复时取消注释这几项。
+      // this.CommunityTile($r('app.media.svc_github'), $r('sys.color.font_primary'), 'GitHub', $r('app.string.about_source'),
+      //   (): void => { this.context().openLink(SOURCE_URL).catch((): void => {}); })
+      // this.CommunityTile($r('app.media.svc_telegram'), undefined, 'Telegram', $r('app.string.about_community_group'),
+      //   (): void => this.openTelegram())
+      // this.CommunityTile($r('app.media.brand_issue'), $r('sys.color.font_primary'), $r('app.string.about_feedback'),
+      //   $r('app.string.about_feedback_sub'),
+      //   (): void => { this.context().openLink(ISSUES_URL).catch((): void => {}); })
       this.CommunityTile($r('app.media.brand_mail'), $r('sys.color.font_primary'), $r('app.string.about_email'),
         $r('app.string.about_email_sub'),
         (): void => { this.copyText(CONTACT_EMAIL, $r('app.string.about_email_copied')); })
@@ -430,12 +432,13 @@ export struct AboutPage {
       onTap: (): void => { this.context().openLink(LICENSE_URL).catch((): void => {}); }
     })
     this.Rule()
-    ListRow({
-      title: $r('app.string.about_oss_components'),
-      value: $r('app.string.dns_override_count', this.ossItems.length),
-      onTap: (): void => this.openSheet('oss')
-    })
-    this.Rule()
+    // 「开源组件」入口已关闭；恢复时取消注释这一项和它前面的分隔线。
+    // ListRow({
+    //   title: $r('app.string.about_oss_components'),
+    //   value: $r('app.string.dns_override_count', this.ossItems.length),
+    //   onTap: (): void => this.openSheet('oss')
+    // })
+    // this.Rule()
     ListRow({
       title: $r('app.string.about_disclaimer'),
       onTap: (): void => this.openSheet('disclaimer')
@@ -572,14 +575,15 @@ export struct AboutPage {
         Column({ space: 16 }) {
           this.HeroSection()
           SettingsSection({ rows: (): void => this.UpdateRows() })
-          SettingsSection({
-            heading: $r('app.string.about_section_community'),
-            rows: (): void => this.CommunityRows()
-          })
-          SettingsSection({
-            heading: $r('app.string.contributors_title'),
-            rows: (): void => this.ContributorsCardRows()
-          })
+          // 「联系与社区」「贡献者」入口已关闭；恢复时取消注释。
+          // SettingsSection({
+          //   heading: $r('app.string.about_section_community'),
+          //   rows: (): void => this.CommunityRows()
+          // })
+          // SettingsSection({
+          //   heading: $r('app.string.contributors_title'),
+          //   rows: (): void => this.ContributorsCardRows()
+          // })
           SettingsSection({ rows: (): void => this.LegalRows() })
         }
         .width('100%')
